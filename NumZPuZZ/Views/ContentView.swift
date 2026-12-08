@@ -108,7 +108,7 @@ struct ContentView: View {
     }
 
     private var bestText: String {
-        guard let best = viewModel.bestRecord else { return "—" }
+        guard let best = viewModel.bestRecord else { return "--" }
         return "\(best.minMoves) · \(TimeFormatter.string(from: best.fastestSeconds))"
     }
 

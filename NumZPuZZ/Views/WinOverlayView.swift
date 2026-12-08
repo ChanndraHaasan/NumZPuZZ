@@ -12,7 +12,10 @@ struct WinOverlayView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.55)
+            // Frosted blur of the solved board, then a dim so the card stands out.
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .overlay(Color.black.opacity(0.55))
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
 

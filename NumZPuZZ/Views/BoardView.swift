@@ -40,6 +40,6 @@ struct BoardView: View {
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(AccessibilityID.board)
-        .accessibilityLabel("Puzzle board")
+        .accessibilityLabel(Text("Puzzle board"))
     }
 }

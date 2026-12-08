@@ -136,12 +136,12 @@ func render<V: View>(_ view: V, w: CGFloat, h: CGFloat, file: String) -> (NSBitm
     }
     // Spec: overlay should blur the solved board
     let src = (try? String(contentsOfFile: "NumZPuZZ/Views/WinOverlayView.swift", encoding: .utf8)) ?? ""
-    check("Win overlay blurs the solved board (Screen 2 spec)", src.contains("blur") || src.contains("Material"), sev: "low", req: "FR-13", warn: true, "WinOverlayView uses Color.black.opacity(0.55) only; no .blur or Material backdrop found.")
+    check("Win overlay blurs the solved board (Screen 2 spec)", src.contains("blur") || src.contains("Material"), sev: "low", req: "FR-13", warn: true, "WinOverlayView backdrop must use .blur or a Material over the board.")
 
     // 4. Initial state values (Screen 1 empty state)
     let vm = GameViewModel(store: ScoreStore(defaults: UserDefaults(suiteName: "aptiai.ui.empty.\(UUID())")!))
     check("Initial state: moves 0, timer 00:00", vm.moves == 0 && TimeFormatter.string(from: vm.elapsed) == "00:00", sev: "medium", req: "FR-3", "moves=\(vm.moves) time=\(TimeFormatter.string(from: vm.elapsed))")
-    check("Initial state: Best score placeholder shown when no record", vm.bestRecord == nil, sev: "low", req: "FR-11", warn: true, "bestRecord nil → header shows \"—\" (em dash); spec flow says \"--\". Cosmetic difference.")
+    check("Initial state: Best score placeholder shown when no record", vm.bestRecord == nil, sev: "low", req: "FR-11", warn: true, "bestRecord nil → header shows \"--\" as the spec flow requires.")
 
     let data = try! JSONEncoder().encode(results)
     try! data.write(to: URL(fileURLWithPath: "\(outDir)/../results.json"))
