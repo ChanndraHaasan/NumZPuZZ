@@ -24,7 +24,7 @@ struct ContentView: View {
 
             HStack {
                 if viewModel.isWon {
-                    Text("Solved in \(viewModel.moves) moves!")
+                    Text(winMessage)
                         .font(.headline)
                         .foregroundStyle(Theme.gold)
                 }
@@ -42,9 +42,19 @@ struct ContentView: View {
         .onAppear { boardFocused = true }
     }
 
+    private var winMessage: String {
+        let base = "Solved in \(viewModel.moves) moves!"
+        switch viewModel.lastImprovement {
+        case [.moves, .time]: return base + " New best moves & time!"
+        case .moves: return base + " New best moves!"
+        case .time: return base + " New best time!"
+        default: return base
+        }
+    }
+
     private var bestText: String {
-        guard let best = viewModel.bestScore else { return "—" }
-        return "\(best.moves) · \(TimeFormatter.string(from: best.elapsedSeconds))"
+        guard let best = viewModel.bestRecord else { return "—" }
+        return "\(best.minMoves) · \(TimeFormatter.string(from: best.fastestSeconds))"
     }
 
     private func stat(_ title: String, _ value: String, id: String) -> some View {

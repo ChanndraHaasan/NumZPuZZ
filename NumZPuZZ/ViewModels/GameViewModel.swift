@@ -6,6 +6,9 @@ import Observation
 final class GameViewModel {
     private(set) var state: GameState
     private(set) var bestScore: ScoreRecord?
+    private(set) var bestRecord: BestScoreRecord?
+    /// Best metrics beaten by the most recently finished game (empty until a win).
+    private(set) var lastImprovement: BestScoreRecord.Improvement = []
     private(set) var history: [ScoreRecord] = []
 
     @ObservationIgnored private var timer: Timer?
@@ -26,6 +29,7 @@ final class GameViewModel {
 
     func newGame() {
         stopTimer()
+        lastImprovement = []
         state = .newGame(dimension: state.board.dimension)
     }
 
@@ -53,7 +57,7 @@ final class GameViewModel {
 
     private func finish() {
         stopTimer()
-        store.record(ScoreRecord(moves: state.moveCount, elapsedSeconds: state.elapsedSeconds,
+        lastImprovement = store.record(ScoreRecord(moves: state.moveCount, elapsedSeconds: state.elapsedSeconds,
                                  dimension: state.board.dimension, completedAt: now()))
         refreshScores()
     }
@@ -61,14 +65,20 @@ final class GameViewModel {
     private func refreshScores() {
         history = store.history(dimension: state.board.dimension)
         bestScore = store.best(dimension: state.board.dimension)
+        bestRecord = store.bestRecord(dimension: state.board.dimension)
     }
 
+    /// Refreshes elapsed time from the clock. Driven by the run-loop timer; exposed for tests.
+    func tick() {
+        state.tick(now: now())
+    }
+
+    /// Whether the on-screen stopwatch is currently ticking.
+    var isTimerRunning: Bool { timer != nil }
+
     private func startTimer() {
-        let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                guard let self else { return }
-                self.state.tick(now: self.now())
-            }
+        let t = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.tick() }
         }
         RunLoop.main.add(t, forMode: .common)
         timer = t
