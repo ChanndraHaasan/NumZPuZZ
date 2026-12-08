@@ -12,7 +12,6 @@ func check(_ name: String, _ ok: Bool, sev: String = "medium", req: String = "",
 }
 
 let outDir = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "screenshots"
-try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
 
 func pump(_ s: Double = 0.6) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
 
@@ -32,7 +31,7 @@ func render<V: View>(_ view: V, w: CGFloat, h: CGFloat, file: String) -> (NSBitm
 }
 
 /// Bounding box of pixels that differ markedly from the reference (corner) colour.
-func contentBounds(_ rep: NSBitmapImageRep) -> CGRect? {
+@MainActor func contentBounds(_ rep: NSBitmapImageRep) -> CGRect? {
     guard let ref = rep.colorAt(x: 1, y: 1)?.usingColorSpace(.sRGB) else { return nil }
     var minX = Int.max, minY = Int.max, maxX = -1, maxY = -1
     for y in stride(from: 0, to: rep.pixelsHigh, by: 2) { for x in stride(from: 0, to: rep.pixelsWide, by: 2) {
@@ -44,7 +43,7 @@ func contentBounds(_ rep: NSBitmapImageRep) -> CGRect? {
 }
 
 /// Collect accessibility identifiers / frames from the AppKit accessibility tree of the hosting view.
-func axElements(_ root: Any) -> [(id: String, frame: NSRect)] {
+@MainActor func axElements(_ root: Any) -> [(id: String, frame: NSRect)] {
     var out: [(String, NSRect)] = []
     func walk(_ e: Any, depth: Int) {
         guard depth < 60, let o = e as? NSAccessibilityProtocol else { return }
@@ -149,5 +148,12 @@ func axElements(_ root: Any) -> [(id: String, frame: NSRect)] {
     exit(0)
 }
 
-DispatchQueue.main.async { MainActor.assumeIsolated { runAll() } }
-NSApplication.shared.run()
+// run.sh compiles with -parse-as-library, which forbids top-level statements; use an explicit entry point.
+@main
+enum UISnapshotHarnessMain {
+    static func main() {
+        try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+        DispatchQueue.main.async { MainActor.assumeIsolated { runAll() } }
+        NSApplication.shared.run()
+    }
+}
