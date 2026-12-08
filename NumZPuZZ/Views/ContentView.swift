@@ -42,9 +42,9 @@ struct ContentView: View {
 
     private var header: some View {
         VStack(spacing: 12) {
-            Text("NumZPuZZ")
+            (Text("NumZ").foregroundStyle(Theme.gold) + Text("PuZZ").foregroundStyle(Theme.titleAccent))
                 .font(Theme.titleFont)
-                .foregroundStyle(Theme.gold)
+                .accessibilityLabel("NumZPuZZ")
                 .shadow(color: .black.opacity(0.6), radius: 2, x: 0, y: 2)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier(AccessibilityID.titleLabel)

@@ -6,6 +6,7 @@ enum Theme {
     static let midWood = Color(red: 0.36, green: 0.22, blue: 0.12)
     static let lightWood = Color(red: 0.86, green: 0.67, blue: 0.43)
     static let gold = Color(red: 0.95, green: 0.78, blue: 0.35)
+    static let titleAccent = Color.red
     static let cream = Color(red: 0.98, green: 0.92, blue: 0.80)
     static let tileText = Color(red: 0.24, green: 0.13, blue: 0.05)
 

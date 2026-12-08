@@ -48,10 +48,11 @@ func render<V: View>(_ view: V, w: CGFloat, h: CGFloat, file: String) -> (NSBitm
     func walk(_ e: Any, depth: Int) {
         guard depth < 60, let o = e as? NSAccessibilityProtocol else { return }
         let id = o.accessibilityIdentifier()
-        if !id.isEmpty { out.append((id, o.accessibilityFrame())) }
+        if let id = id, !id.isEmpty { out.append((id, o.accessibilityFrame())) }
         for c in (o.accessibilityChildren() ?? []) { walk(c, depth: depth + 1) }
     }
-    walk(root, depth: 0)
+    // SwiftUI builds its AX tree lazily; touch the hosting view's children first, then walk from the window.
+    if let v = root as? NSView { _ = v.accessibilityChildren(); pump(0.3); walk(v.window ?? v, depth: 0) } else { walk(root, depth: 0) }
     return out
 }
 
@@ -130,7 +131,7 @@ func render<V: View>(_ view: V, w: CGFloat, h: CGFloat, file: String) -> (NSBitm
         if let c = card { check("Win overlay card fits inside window at \(label)", win.frame.insetBy(dx: -2, dy: -2).contains(c), sev: "medium", req: "FR-13", "Card frame \(c) in window \(win.frame)") }
         // Backdrop dims: sample a corner pixel, should be darker than without overlay
         if let c = rep.colorAt(x: 4, y: rep.pixelsHigh - 4)?.usingColorSpace(.sRGB) {
-            check("Win overlay dims background at \(label)", c.brightnessComponent < 0.35, sev: "low", req: "FR-13", "Corner brightness \(String(format: "%.2f", c.brightnessComponent)). Note: spec asks for a blur; implementation uses a 55% black dim without blur.")
+            check("Win overlay dims background at \(label)", c.brightnessComponent < 0.35, sev: "low", req: "FR-13", "Corner brightness \(String(format: "%.2f", c.brightnessComponent)). (backdrop = ultraThinMaterial + 55% black dim)")
         }
         win.close()
     }

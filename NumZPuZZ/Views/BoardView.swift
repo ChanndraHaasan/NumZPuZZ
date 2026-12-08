@@ -26,7 +26,7 @@ struct BoardView: View {
                     if value != 0 {
                         let pos = viewModel.board.position(of: index)
                         TileView(value: value, isMovable: viewModel.board.canMove(tileAt: index)) {
-                            withAnimation(Theme.slideAnimation) { viewModel.tapTile(at: index) }
+                            _ = withAnimation(Theme.slideAnimation) { viewModel.tapTile(at: index) }
                         }
                         .frame(width: cell, height: cell)
                         .offset(x: padding + CGFloat(pos.column) * (cell + spacing),
@@ -40,6 +40,6 @@ struct BoardView: View {
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(AccessibilityID.board)
-        .accessibilityLabel(Text("Puzzle board"))
+        
     }
 }
