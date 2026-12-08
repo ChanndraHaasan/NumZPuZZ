@@ -39,7 +39,11 @@ enum Theme {
         startPoint: .top, endPoint: .bottom)
 
     static let titleFont = Font.system(size: 30, weight: .bold, design: .serif)
-    static let slideAnimation = Animation.easeOut(duration: 0.15)
+    /// Perceived duration of a tile slide; kept within the 200ms budget.
+    static let slideDuration: TimeInterval = 0.2
+    /// Critically-damped-ish spring so tiles settle without overshooting into neighbours.
+    static let slideAnimation = Animation.spring(duration: slideDuration, bounce: 0.12)
+    static let overlayAnimation = Animation.spring(duration: 0.35, bounce: 0.25)
 }
 
 enum AccessibilityID {
@@ -51,6 +55,10 @@ enum AccessibilityID {
     static let movesLabel = "movesLabel"
     static let timerLabel = "timerLabel"
     static let bestScoreLabel = "bestScoreLabel"
+    static let winOverlay = "winOverlay"
+    static let winMovesLabel = "winMovesLabel"
+    static let winTimeLabel = "winTimeLabel"
+    static let playAgainButton = "playAgainButton"
 }
 
 /// Golden, embossed button used for the game's primary actions.

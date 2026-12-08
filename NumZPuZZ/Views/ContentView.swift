@@ -11,6 +11,7 @@ struct ContentView: View {
             BoardView(viewModel: viewModel)
                 .focusable()
                 .focused($boardFocused)
+                .disabled(viewModel.isWon)
                 .focusEffectDisabled(false)
                 .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
                     guard let direction = MoveDirection(arrowKey: press.key) else { return .ignored }
@@ -23,6 +24,17 @@ struct ContentView: View {
         .padding(24)
         .frame(minWidth: 380, minHeight: 540)
         .background(Theme.windowBackground.ignoresSafeArea())
+        .overlay {
+            if viewModel.isWon {
+                WinOverlayView(moves: viewModel.moves, elapsed: viewModel.elapsed,
+                               improvement: viewModel.lastImprovement) {
+                    withAnimation(Theme.overlayAnimation) { viewModel.newGame() }
+                    boardFocused = true
+                }
+                .transition(.opacity)
+            }
+        }
+        .animation(Theme.overlayAnimation, value: viewModel.isWon)
         .onAppear { boardFocused = true }
     }
 
@@ -73,12 +85,6 @@ struct ContentView: View {
 
     private var footer: some View {
         VStack(spacing: 10) {
-            Text(viewModel.isWon ? winMessage : " ")
-                .font(.system(.headline, design: .serif))
-                .foregroundStyle(Theme.gold)
-                .multilineTextAlignment(.center)
-                .accessibilityHidden(!viewModel.isWon)
-
             HStack(spacing: 14) {
                 Button("Restart") {
                     withAnimation(Theme.slideAnimation) { viewModel.restart() }
@@ -98,16 +104,6 @@ struct ContentView: View {
                 .accessibilityIdentifier(AccessibilityID.newGameButton)
             }
             .buttonStyle(WoodButtonStyle())
-        }
-    }
-
-    private var winMessage: String {
-        let base = "Solved in \(viewModel.moves) moves!"
-        switch viewModel.lastImprovement {
-        case [.moves, .time]: return base + " New best moves & time!"
-        case .moves: return base + " New best moves!"
-        case .time: return base + " New best time!"
-        default: return base
         }
     }
 
