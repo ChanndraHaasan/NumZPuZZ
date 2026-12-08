@@ -83,21 +83,10 @@ struct Board: Equatable, Hashable, Sendable {
         return (inversions + emptyRowFromBottom) % 2 == 1
     }
 
-    /// Produces a random, solvable, unsolved board.
+    /// Produces a random, solvable, unsolved board by scrambling the solved state with legal slides.
     static func shuffled<G: RandomNumberGenerator>(dimension: Int = Board.defaultDimension,
                                                    using generator: inout G) -> Board {
-        let solved = Board.solved(dimension: dimension)
-        while true {
-            var values = solved.tiles
-            values.shuffle(using: &generator)
-            guard var board = Board(dimension: dimension, tiles: values) else { continue }
-            if !board.isSolvable {
-                // Swapping two non-empty tiles flips parity.
-                let nonEmpty = board.tiles.indices.filter { board.tiles[$0] != 0 }
-                board.tiles.swapAt(nonEmpty[0], nonEmpty[1])
-            }
-            if !board.isSolved { return board }
-        }
+        PuzzleGenerator.generate(dimension: dimension, using: &generator)
     }
 
     static func shuffled(dimension: Int = Board.defaultDimension) -> Board {
