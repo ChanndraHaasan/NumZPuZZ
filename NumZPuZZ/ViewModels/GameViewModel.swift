@@ -11,6 +11,9 @@ final class GameViewModel {
     private(set) var lastImprovement: BestScoreRecord.Improvement = []
     private(set) var history: [ScoreRecord] = []
 
+    /// Starting layout of the current game, used by `restart()`.
+    private(set) var initialBoard: Board
+
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private let store: ScoreStore
     @ObservationIgnored private let now: () -> Date
@@ -22,6 +25,7 @@ final class GameViewModel {
 
     init(board: Board = .shuffled(), store: ScoreStore = ScoreStore(), now: @escaping () -> Date = Date.init) {
         self.state = GameState(board: board)
+        self.initialBoard = board
         self.store = store
         self.now = now
         refreshScores()
@@ -31,6 +35,14 @@ final class GameViewModel {
         stopTimer()
         lastImprovement = []
         state = .newGame(dimension: state.board.dimension)
+        initialBoard = state.board
+    }
+
+    /// Replays the current puzzle from its starting layout, resetting moves and time.
+    func restart() {
+        stopTimer()
+        lastImprovement = []
+        state = GameState(board: initialBoard)
     }
 
     /// Mouse/trackpad: slides the clicked tile if it is orthogonally adjacent to the empty cell.

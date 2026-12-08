@@ -8,16 +8,23 @@ struct TileView: View {
     var body: some View {
         Button(action: action) {
             GeometryReader { geo in
-                RoundedRectangle(cornerRadius: geo.size.width * 0.12)
+                let radius = geo.size.width * 0.12
+                RoundedRectangle(cornerRadius: radius)
                     .fill(Theme.tile)
+                    .overlay(RoundedRectangle(cornerRadius: radius).fill(Theme.grain))
                     .overlay(
-                        RoundedRectangle(cornerRadius: geo.size.width * 0.12)
-                            .strokeBorder(Theme.gold.opacity(0.7), lineWidth: 2))
+                        RoundedRectangle(cornerRadius: radius)
+                            .strokeBorder(Theme.gold.opacity(0.75), lineWidth: 2))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: radius)
+                            .inset(by: 3)
+                            .strokeBorder(Theme.darkWood.opacity(0.25), lineWidth: 1))
                     .overlay(
                         Text("\(value)")
-                            .font(.system(size: geo.size.width * 0.42, weight: .bold, design: .rounded))
-                            .foregroundStyle(Theme.tileText))
-                    .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
+                            .font(.system(size: geo.size.width * 0.46, weight: .bold, design: .serif))
+                            .foregroundStyle(Theme.tileText)
+                            .shadow(color: Theme.cream.opacity(0.6), radius: 0, x: 0, y: 1))
+                    .shadow(color: .black.opacity(0.45), radius: 4, x: 0, y: 3)
             }
         }
         .buttonStyle(.plain)

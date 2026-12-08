@@ -13,7 +13,15 @@ struct BoardView: View {
             let cell = (side - padding * 2 - spacing * CGFloat(n - 1)) / CGFloat(n)
 
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: side * 0.05).fill(Theme.boardBackground)
+                RoundedRectangle(cornerRadius: side * 0.05)
+                    .fill(Theme.boardBackground)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: side * 0.05)
+                            .strokeBorder(Theme.boardFrame, lineWidth: max(4, side * 0.018)))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: side * 0.05)
+                            .strokeBorder(Theme.gold.opacity(0.35), lineWidth: 1))
+                    .shadow(color: .black.opacity(0.5), radius: 10, x: 0, y: 6)
                 ForEach(Array(viewModel.board.tiles.enumerated()), id: \.element) { index, value in
                     if value != 0 {
                         let pos = viewModel.board.position(of: index)
