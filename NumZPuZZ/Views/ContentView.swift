@@ -17,13 +17,7 @@ struct ContentView: View {
                 .focused($boardFocused)
                 .focusEffectDisabled(false)
                 .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
-                    let direction: MoveDirection
-                    switch press.key {
-                    case .upArrow: direction = .up
-                    case .downArrow: direction = .down
-                    case .leftArrow: direction = .left
-                    default: direction = .right
-                    }
+                    guard let direction = MoveDirection(arrowKey: press.key) else { return .ignored }
                     withAnimation(Theme.slideAnimation) { viewModel.move(direction) }
                     return .handled
                 }

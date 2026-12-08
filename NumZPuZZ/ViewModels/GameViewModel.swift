@@ -29,21 +29,26 @@ final class GameViewModel {
         state = .newGame(dimension: state.board.dimension)
     }
 
-    func tapTile(at index: Int) {
+    /// Mouse/trackpad: slides the clicked tile if it is orthogonally adjacent to the empty cell.
+    @discardableResult
+    func tapTile(at index: Int) -> Bool {
         handle(state.moveTile(at: index, now: now()))
     }
 
-    func move(_ direction: MoveDirection) {
+    /// Keyboard: slides the tile adjacent to the empty cell in `direction`, if one exists.
+    @discardableResult
+    func move(_ direction: MoveDirection) -> Bool {
         handle(state.move(direction, now: now()))
     }
 
-    private func handle(_ moved: Bool) {
-        guard moved else { return }
+    private func handle(_ moved: Bool) -> Bool {
+        guard moved else { return false }
         if state.isWon {
             finish()
         } else if timer == nil, state.isTimerRunning {
             startTimer()
         }
+        return true
     }
 
     private func finish() {
