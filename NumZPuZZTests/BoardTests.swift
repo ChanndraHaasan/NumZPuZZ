@@ -70,8 +70,9 @@ final class ScoreStoreTests: XCTestCase {
     }
 
     func testTimeFormatting() {
-        XCTAssertEqual(TimeFormatter.string(from: 5), "0:05")
-        XCTAssertEqual(TimeFormatter.string(from: 125), "2:05")
+        XCTAssertEqual(TimeFormatter.string(from: 5), "00:05")
+        XCTAssertEqual(TimeFormatter.string(from: 0), "00:00")
+        XCTAssertEqual(TimeFormatter.string(from: 125), "02:05")
         XCTAssertEqual(TimeFormatter.string(from: 3725), "1:02:05")
     }
 }

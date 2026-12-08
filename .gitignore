@@ -7,3 +7,12 @@ build/
 xcuserdata/
 DerivedData/
 *.xcuserstate
+
+# Added by Aptiway PM (keys and secrets never go into git)
+*_key
+Gemini_key
+*.p8
+*.pem
+*.key
+id_rsa*
+.aptiai-test-report.json
